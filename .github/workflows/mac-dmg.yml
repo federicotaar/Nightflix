@@ -9,13 +9,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Enable Mac Catalyst
+        run: |
+          sed -i '' 's/TARGETED_DEVICE_FAMILY = "1,2";/& SUPPORTS_MACCATALYST = YES;/' NightFlix.xcodeproj/project.pbxproj
+          grep -n "SUPPORTS_MACCATALYST" NightFlix.xcodeproj/project.pbxproj
+
       - name: Build (Mac Catalyst, Intel + Apple Silicon)
         run: |
           xcodebuild -project NightFlix.xcodeproj -scheme NightFlix \
             -configuration Release \
             -destination 'generic/platform=macOS,variant=Mac Catalyst' \
             -derivedDataPath build \
-            SUPPORTS_MACCATALYST=YES \
             ARCHS="x86_64 arm64" ONLY_ACTIVE_ARCH=NO \
             CODE_SIGNING_ALLOWED=NO DEVELOPMENT_TEAM="" \
             build
